@@ -345,7 +345,12 @@ QString DatabaseWidget::displayName() const
     auto displayName = m_db->metadata()->name();
     if (!m_db->filePath().isEmpty()) {
         if (displayName.isEmpty()) {
-            displayName = displayFileName();
+            // Hide the default file extension to keep the name compact
+            QFileInfo fileInfo(m_db->filePath());
+            displayName = fileInfo.fileName();
+            if (fileInfo.suffix().compare("kdbx", Qt::CaseInsensitive) == 0 && !fileInfo.completeBaseName().isEmpty()) {
+                displayName = fileInfo.completeBaseName();
+            }
         }
     } else {
         if (displayName.isEmpty()) {

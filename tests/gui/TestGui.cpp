@@ -619,6 +619,35 @@ void TestGui::testAutoreloadDatabase()
     QTRY_VERIFY(m_tabWidget->tabText(m_tabWidget->currentIndex()).endsWith("*"));
 }
 
+void TestGui::testDatabaseDisplayName()
+{
+    auto db = QSharedPointer<Database>::create();
+    DatabaseWidget dbWidget(db);
+
+    // The .kdbx extension is hidden when falling back to the file name
+    db->setFilePath(QDir::temp().absoluteFilePath("WorkDatabase.kdbx"));
+    QCOMPARE(dbWidget.displayName(), QString("WorkDatabase"));
+
+    db->setFilePath(QDir::temp().absoluteFilePath("WorkDatabase.KDBX"));
+    QCOMPARE(dbWidget.displayName(), QString("WorkDatabase"));
+
+    // Only the last suffix is removed
+    db->setFilePath(QDir::temp().absoluteFilePath("Work.Database.kdbx"));
+    QCOMPARE(dbWidget.displayName(), QString("Work.Database"));
+
+    // Other extensions are kept
+    db->setFilePath(QDir::temp().absoluteFilePath("WorkDatabase.kdb"));
+    QCOMPARE(dbWidget.displayName(), QString("WorkDatabase.kdb"));
+
+    // A file named only ".kdbx" keeps its full name
+    db->setFilePath(QDir::temp().absoluteFilePath(".kdbx"));
+    QCOMPARE(dbWidget.displayName(), QString(".kdbx"));
+
+    // The database name takes precedence over the file name
+    db->metadata()->setName("My Passwords");
+    QCOMPARE(dbWidget.displayName(), QString("My Passwords"));
+}
+
 void TestGui::testTabs()
 {
     QCOMPARE(m_tabWidget->count(), 1);
@@ -1973,7 +2002,7 @@ void TestGui::testDatabaseLocking()
     MessageBox::setNextAnswer(MessageBox::Cancel);
     triggerAction("actionLockAllDatabases");
 
-    QCOMPARE(m_tabWidget->tabText(0), origDbName + " [Locked]");
+    QCOMPARE(m_tabWidget->tabText(0), origDbName + QString::fromUtf8(" 🔒"));
 
     auto* actionDatabaseMerge = m_mainWindow->findChild<QAction*>("actionDatabaseMerge", Qt::FindChildrenRecursively);
     QCOMPARE(actionDatabaseMerge->isEnabled(), false);

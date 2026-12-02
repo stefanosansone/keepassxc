@@ -663,7 +663,7 @@ QString DatabaseTabWidget::tabName(int index)
     auto tabName = dbWidget->displayName();
 
     if (dbWidget->isLocked()) {
-        tabName = tr("%1 [Locked]", "Database tab name modifier").arg(tabName);
+        tabName = tr("%1 🔒", "Database tab name modifier").arg(tabName);
     }
 
     if (dbWidget->database()->isTemporaryDatabase()) {
